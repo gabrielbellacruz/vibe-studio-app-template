@@ -60,11 +60,36 @@ runs:
 
     - name: Identidade usada no deploy
       shell: bash
-      run: databricks current-user me -o json | jq '{userName, displayName}'
+      run: |
+        set -uo pipefail
+        if ! saida=$(databricks current-user me -o json 2>&1); then
+          # Marcador estável lido pela plataforma: a TI ainda não liberou a credencial deste repositório
+          # (infra/scripts/publicar-credencial.sh) ou ela foi revogada.
+          echo "VS_ERR_DEPLOY_CREDENTIAL: não foi possível autenticar no Databricks com a credencial deste repositório."
+          echo "::error title=Publicação ainda não liberada::VS_ERR_DEPLOY_CREDENTIAL — a equipe de tecnologia precisa liberar a credencial de publicação deste projeto."
+          printf '%s\n' "$saida" | tail -3
+          exit 1
+        fi
+        jq '{userName, displayName}' <<<"$saida"
 
     - name: Validar bundle
       shell: bash
       run: databricks bundle validate --strict -t "${{ inputs.target }}"
+
+    # C5b/R10: o SP de deploy é compartilhado entre projetos; só implanta o app registrado para este
+    # repositório (variável VS_APP_NAME gravada pela plataforma no GitHub Environment).
+    - name: Conferir nome do app
+      shell: bash
+      run: |
+        set -euo pipefail
+        nome=$(databricks bundle summary -t "${{ inputs.target }}" -o json | jq -r '.resources.apps.app.name')
+        if [[ -z "${VS_APP_NAME:-}" ]]; then
+          echo "::error title=Ambiente não configurado::Defina a variável VS_APP_NAME no GitHub Environment."; exit 1
+        fi
+        if [[ "$nome" != "$VS_APP_NAME" ]]; then
+          echo "::error title=Nome do app divergente::O bundle implantaria '$nome', mas este repositório só pode implantar '$VS_APP_NAME'."; exit 1
+        fi
+        echo "App: $nome"
 
     - name: Implantar bundle
       shell: bash

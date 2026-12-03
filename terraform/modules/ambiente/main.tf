@@ -70,6 +70,7 @@ locals {
     DATABRICKS_CLIENT_ID      = local.application_id
     DATABRICKS_WAREHOUSE_ID   = var.warehouse_id
     DATABRICKS_TOKEN_AUDIENCE = var.databricks_account_id
+    VS_APP_NAME               = var.app_name
   }
 }
 

@@ -61,6 +61,7 @@ jobs:
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
       DATABRICKS_TOKEN_AUDIENCE: ${{ vars.DATABRICKS_TOKEN_AUDIENCE }}
       BUNDLE_VAR_warehouse_id: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+      VS_APP_NAME: ${{ vars.VS_APP_NAME }}
     outputs:
       app-url: ${{ steps.deploy.outputs.app-url }}
     steps:

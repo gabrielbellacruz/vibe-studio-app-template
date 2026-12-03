@@ -18,7 +18,8 @@ o repositório (`vibe-studio-main` e `vibe-studio-release`). Referência:
 | Ruleset | Regras |
 |---|---|
 | `main` | PR obrigatório; checks `ci` e `promotion-source` (e `protected-paths` quando reviews = 0), todos com integration_id 15368 (GitHub Actions); sem force-push/delete; em produção, *restrict updates* com o GitHub App como único bypass (modo PR) |
-| `release/**` | `creation` restrita (bypass: GitHub App em produção; admin do repo no E2E); PR obrigatório com `VS_RELEASE_REQUIRED_REVIEWS` aprovações (padrão 1) + code owner; checks `ci` e, quando reviews = 0, `protected-paths` (integration_id 15368, `do_not_enforce_on_create`); sem force-push/delete |
+| `release/**` | PR obrigatório com `VS_RELEASE_REQUIRED_REVIEWS` aprovações (padrão 1) + code owner; checks `ci` e, quando reviews = 0, `protected-paths` (integration_id 15368, `do_not_enforce_on_create`); sem force-push/delete |
+| `release/**` (creation) | Ruleset separado só com a regra `creation` (bypass: GitHub App em produção; admin do repo no E2E). Separado porque o bypass vale para o ruleset inteiro |
 
 Event policy do repositório (obrigatória em repos públicos desde 02/12/2026): `POST /repos/{owner}/{repo}/actions/policies`
 com `restrict_action_events` = `[pull_request_target]` só para `.github/workflows/protected-paths.yml` e
@@ -32,6 +33,19 @@ Com `VS_RELEASE_REQUIRED_REVIEWS=0` o GitHub não aplica a revisão de code owne
 `release/**` que alterem caminhos do CODEOWNERS.
 
 ## Pré-requisitos
+
+Em cada workspace (staging e prod), uma única vez, por um admin do workspace:
+
+- Unity Catalog: workspace atribuído a um metastore.
+- Databricks Apps com autorização em nome do usuário (OBO) habilitada. Sem isso o deploy falha com
+  `user token passthrough feature is not enabled`:
+  ```bash
+  databricks workspace-settings-v2 patch-public-workspace-setting enable_obo_user_apps -p <perfil> \
+    --json '{"name":"enable_obo_user_apps","boolean_val":{"value":true}}'
+  ```
+  Não gerencie esta configuração no Terraform de cada app: ela vale para o workspace inteiro.
+
+Para aplicar este diretório:
 
 - Terraform ≥ 1.6, Databricks CLI ≥ 0.250, `gh` autenticado.
 - Admin da conta Databricks (perfil de conta) e acesso aos workspaces de staging e prod.

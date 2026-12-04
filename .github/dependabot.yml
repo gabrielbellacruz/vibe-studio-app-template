@@ -1,27 +1,17 @@
+# Atualizações de versão DESLIGADAS nos repositórios de projeto (open-pull-requests-limit: 0):
+#   - PRs para main nunca passam no check promotion-source (só release/vN chega a main);
+#   - o proxy npm do runtime do Databricks Apps pode não servir versões recém-publicadas.
+# As dependências são atualizadas pela TI no repositório template (vibe-studio-app-template) e chegam
+# aos projetos pela revisão técnica. Alertas de segurança do Dependabot continuam ativos no repositório.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-    labels: [dependencies]
+    open-pull-requests-limit: 0
   - package-ecosystem: npm
-    directory: /
+    directories: [/, /.github/scripts, /tests/smoke]
     schedule:
       interval: monthly
-    # Versões muito novas podem não estar disponíveis no proxy npm do runtime do Databricks Apps
-    # (quarentena de pacotes recentes): só propõe versões publicadas há pelo menos 14 dias.
-    cooldown:
-      default-days: 14
-    open-pull-requests-limit: 5
-    labels: [dependencies]
-    groups:
-      appkit:
-        patterns: ['@databricks/*']
-  - package-ecosystem: npm
-    directories: [/.github/scripts, /tests/smoke]
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 14
-    labels: [dependencies]
+    open-pull-requests-limit: 0

@@ -228,6 +228,13 @@ describe('workflows de CI/CD', () => {
     expect(texto).toMatch(/15368/);
   });
 
+  test('deploy de prod só implanta commit vindo de release/vN, mesmo em execução manual', () => {
+    const wf = parse(ler('.github/workflows/deploy-prod.yml')) as { jobs: Record<string, { if?: string }> };
+    const condicao = wf.jobs.deploy.if ?? '';
+    expect(condicao).toContain("needs.origem.outputs.release != ''");
+    expect(condicao).not.toMatch(/workflow_dispatch/);
+  });
+
   test('deploys usam GitHub Environments staging e prod', () => {
     expect(ler('.github/workflows/deploy-staging.yml')).toMatch(/name: staging/);
     expect(ler('.github/workflows/deploy-prod.yml')).toMatch(/name: prod/);

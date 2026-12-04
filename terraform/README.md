@@ -62,7 +62,7 @@ cp terraform.tfvars.example terraform.tfvars   # preencha (nada aqui é segredo)
 terraform init
 terraform plan
 terraform apply
-terraform output conceder_warehouse            # rode os comandos exibidos (CAN_MANAGE no warehouse)
+terraform output conceder_warehouse            # rode os comandos exibidos (CAN_USE no warehouse; não destrutivo)
 ```
 
 ### Formato do subject OIDC

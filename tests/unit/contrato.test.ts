@@ -146,6 +146,35 @@ describe('config/queries', () => {
   });
 });
 
+describe('dados com a permissão do usuário (D1)', () => {
+  test('toda consulta em config/queries roda em nome do usuário (.obo.sql)', () => {
+    const consultas = readdirSync(path.join(raiz, 'config/queries')).filter((f) => f.endsWith('.sql'));
+    for (const arquivo of consultas) expect(arquivo).toMatch(/\.obo\.sql$/);
+  });
+
+  const arquivosServidor = (dir: string): string[] =>
+    readdirSync(path.join(raiz, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) return arquivosServidor(rel);
+      return /\.(ts|tsx|js|mjs)$/.test(e.name) && !/\.test\./.test(e.name) ? [rel] : [];
+    });
+
+  test.each(arquivosServidor('server'))('%s não consulta dados com a identidade do app', (arquivo) => {
+    const linhas = ler(arquivo).split('\n');
+    // Execução de SQL direta (fora do AppKit) usa o service principal do app: proibida.
+    const direto = /statementExecution|executeStatement|sql\/statements|getWorkspaceClient\(/;
+    // analytics.query só dentro de um escopo do usuário: appkit.asUser(req)... ou kit.analytics (run).
+    const consulta = /\.analytics\.query\(/;
+    const doUsuario = /asUser\(|\bkit\.analytics\.query\(/;
+    linhas.forEach((linha, i) => {
+      expect({ linha: i + 1, direto: direto.test(linha) }).toEqual({ linha: i + 1, direto: false });
+      if (consulta.test(linha)) {
+        expect({ linha: i + 1, doUsuario: doUsuario.test(linha) }).toEqual({ linha: i + 1, doUsuario: true });
+      }
+    });
+  });
+});
+
 describe('segurança do repositório', () => {
   test('nenhum segredo versionado em arquivos de configuração', () => {
     const arquivos = ['app.yaml', 'databricks.yml', 'vibe.project.json', 'config/data-sources.json'];

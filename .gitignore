@@ -1,8 +1,8 @@
 .DS_Store
 node_modules/
-client/dist/
-dist/
-build/
+/client/dist/
+/dist/
+/build/
 .env
 .databricks/
 .smoke-test/
@@ -15,7 +15,7 @@ shared/appkit-types/serving.d.ts
 *.tsbuildinfo
 .vscode/
 .idea/
-terraform/.terraform/
+/terraform/.terraform/
 terraform/*.tfstate*
 terraform/*.tfvars
 !terraform/*.tfvars.example

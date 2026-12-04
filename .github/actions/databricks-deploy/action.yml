@@ -46,15 +46,12 @@ runs:
           echo "DATABRICKS_AUTH_TYPE=github-oidc" >> "$GITHUB_ENV"
           echo "Autenticação: GitHub OIDC (workload identity federation)."
         fi
-        warehouse="${BUNDLE_VAR_warehouse_id:-}"
-        if [[ -z "$warehouse" ]]; then
-          warehouse=$(jq -r '.warehouseId // ""' config/data-sources.json)
-        fi
-        if [[ -z "$warehouse" ]]; then
-          echo "::error title=Warehouse não definido::Defina a variável DATABRICKS_WAREHOUSE_ID no GitHub Environment ou warehouseId em config/data-sources.json."
+        # O warehouse vem SÓ do Environment: staging/prod podem estar em outro workspace, e o warehouse de
+        # config/data-sources.json pertence ao workspace da plataforma (prévia).
+        if [[ -z "${BUNDLE_VAR_warehouse_id:-}" ]]; then
+          echo "::error title=Warehouse não definido::Defina a variável DATABRICKS_WAREHOUSE_ID no GitHub Environment (um SQL Warehouse do workspace $DATABRICKS_HOST)."
           exit 1
         fi
-        echo "BUNDLE_VAR_warehouse_id=$warehouse" >> "$GITHUB_ENV"
       env:
         INPUT_TARGET: ${{ inputs.target }}
 

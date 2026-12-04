@@ -228,6 +228,21 @@ describe('workflows de CI/CD', () => {
     expect(texto).toMatch(/15368/);
   });
 
+  test.each(['protected-paths.yml', 'promotion-source.yml'])(
+    '%s: job obrigatório nunca é pulado por if (job pulado conta como aprovado)',
+    (nome) => {
+      const wf = parse(ler(`.github/workflows/${nome}`)) as {
+        env?: Record<string, string>;
+        jobs: Record<string, { if?: string }>;
+      };
+      for (const job of Object.values(wf.jobs)) expect(job.if).toBeUndefined();
+      expect(wf.env?.VS_TEMPLATE_REPO).toMatch(/^[\w.-]+\/[\w.-]+$/);
+      const texto = ler(`.github/workflows/${nome}`);
+      expect(texto).not.toMatch(/is_template/);
+      expect(texto).not.toMatch(/PROTECTED_PATHS_ENFORCE/);
+    }
+  );
+
   test('deploy de prod só implanta commit vindo de release/vN, mesmo em execução manual', () => {
     const wf = parse(ler('.github/workflows/deploy-prod.yml')) as { jobs: Record<string, { if?: string }> };
     const condicao = wf.jobs.deploy.if ?? '';

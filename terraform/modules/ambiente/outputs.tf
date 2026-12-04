@@ -11,6 +11,7 @@ output "resumo" {
 
 # databricks_permissions é autoritativo (substituiria todas as permissões do warehouse
 # compartilhado), por isso a concessão é feita com PATCH não destrutivo.
+# CAN_USE basta para declarar o recurso sql_warehouse no app (validado no T3).
 output "comando_warehouse" {
-  value = "databricks permissions update warehouses ${var.warehouse_id} --host ${var.workspace_host} --json '{\"access_control_list\":[{\"service_principal_name\":\"${local.application_id}\",\"permission_level\":\"CAN_MANAGE\"}]}'"
+  value = "databricks permissions update warehouses ${var.warehouse_id} --host ${var.workspace_host} --json '{\"access_control_list\":[{\"service_principal_name\":\"${local.application_id}\",\"permission_level\":\"CAN_USE\"}]}'"
 }

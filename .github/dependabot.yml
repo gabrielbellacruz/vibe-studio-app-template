@@ -9,6 +9,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Versões muito novas podem não estar disponíveis no proxy npm do runtime do Databricks Apps
+    # (quarentena de pacotes recentes): só propõe versões publicadas há pelo menos 14 dias.
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 5
     labels: [dependencies]
     groups:
@@ -18,4 +22,6 @@ updates:
     directories: [/.github/scripts, /tests/smoke]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 14
     labels: [dependencies]

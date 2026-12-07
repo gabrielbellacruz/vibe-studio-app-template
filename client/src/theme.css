@@ -8,8 +8,14 @@
   --brand-primary: #ff3621;
   --brand-primary-foreground: #ffffff;
   --brand-navy: #1b3139;
-
   --radius: 0.5rem;
+}
+
+/* Mapeamento para o AppKit. O seletor precisa vencer o modo escuro do AppKit
+ * (`@media (prefers-color-scheme: dark) { :root:not(.light) }` e `.dark`), senão a cor some no escuro. */
+:root,
+:root:not(.light),
+.dark {
   --primary: var(--brand-primary);
   --primary-foreground: var(--brand-primary-foreground);
   --ring: var(--brand-primary);

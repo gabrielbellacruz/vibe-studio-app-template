@@ -12,6 +12,9 @@ description: Aplicar o estilo padrão da empresa (cores, tipografia, espaçament
 - **Não mude o seletor do bloco de mapeamento** (`:root, :root:not(.light), .dark { --primary: ... }`) em
   `theme.css`: ele precisa vencer o modo escuro do AppKit; com só `:root`, a cor some quando o sistema está no
   modo escuro. Novas variáveis da marca vão no primeiro bloco `:root`.
+- Cor diferente só no modo claro ou só no escuro (ex.: `--background`): a do claro vai em `:root`; a do escuro vai
+  em **dois** lugares, `@media (prefers-color-scheme: dark) { :root:not(.light) { ... } }` **e** `:root.dark { ... }`.
+  Um `.dark { ... }` sozinho perde para o modo escuro do AppKit quando o sistema está no escuro.
 - Use as classes semânticas do Tailwind/AppKit: `bg-background`, `text-foreground`,
   `text-muted-foreground`, `bg-primary`, `text-primary-foreground`, `border`, `bg-muted`,
   `text-destructive`. **Não** use cores fixas (`bg-red-500`, `#123456`) nos componentes.
